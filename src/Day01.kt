@@ -1,21 +1,33 @@
+
+import java.util.PriorityQueue
+
 fun main() {
-    fun part1(input: List<String>): Int {
-        return input.size
+    fun solve(input: List<String>) {
+        val freq = HashMap<Long, Long>()
+        for (i in input) {
+            val x = i.trim().toLong()
+            freq[x] = (freq[x] ?: 0L) + 1L
+        }
+
+        val pq1 = PriorityQueue<Pair<Long, Long>>(compareBy<Pair<Long, Long>>{it.first}.thenBy{it.second})
+        val pq2 = PriorityQueue<Pair<Long, Long>>(compareByDescending<Pair<Long, Long>>{it.first}.thenByDescending{it.second})
+
+        for ((id, cnt) in freq) {
+            pq1.add(cnt to id)
+            if (pq1.size > 3) pq1.poll()
+            pq2.add(cnt to id)
+            if (pq2.size > 3) pq2.poll()
+        }
+
+        var res1 = 1L
+        while (pq1.isNotEmpty()) res1 *= pq1.poll().second
+        var res2 = 1L
+        while (pq2.isNotEmpty()) res2 *= pq2.poll().second
+
+        res1.println()
+        res2.println()
     }
 
-    fun part2(input: List<String>): Int {
-        return input.size
-    }
-
-    // Test if implementation meets criteria from the description, like:
-    check(part1(listOf("test_input")) == 1)
-
-    // Or read a large test input from the `src/Day01_test.txt` file:
-    val testInput = readInput("Day01_test")
-    check(part1(testInput) == 1)
-
-    // Read the input from the `src/Day01.txt` file.
     val input = readInput("Day01")
-    part1(input).println()
-    part2(input).println()
+    solve(input)
 }
